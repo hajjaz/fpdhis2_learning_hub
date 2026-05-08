@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Login – DHIS2 Learning Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#08131e;--card:#112538;--border:rgba(255,255,255,.08);--teal:#00b4a6;--teal-lt:#00d4c4;--red:#e05252;--white:#fff;--muted:rgba(255,255,255,.45);--font:'Hind Siliguri',sans-serif;--display:'Playfair Display',serif}
+body{background:var(--bg);color:var(--white);font-family:var(--font);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;overflow:hidden;position:relative}
+.bg-grid{position:fixed;inset:0;background-image:linear-gradient(rgba(0,180,166,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,180,166,.04) 1px,transparent 1px);background-size:44px 44px;pointer-events:none}
+.bg-glow{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(0,180,166,.08) 0%,transparent 65%);pointer-events:none}
+.login-card{background:rgba(17,37,56,.9);border:1px solid var(--border);border-radius:20px;padding:44px 40px;width:100%;max-width:420px;position:relative;animation:popIn .5s both;backdrop-filter:blur(12px);box-shadow:0 40px 80px rgba(0,0,0,.5)}
+.lock-icon{width:60px;height:60px;border-radius:16px;background:linear-gradient(135deg,var(--teal),#005a52);display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 20px;animation:popIn .5s .2s both}
+h1{font-family:var(--display);font-size:28px;text-align:center;color:var(--white);margin-bottom:6px}
+.sub{font-size:13px;color:var(--muted);text-align:center;margin-bottom:32px}
+.field{display:flex;flex-direction:column;gap:7px;margin-bottom:18px}
+.field label{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.5px;text-transform:uppercase}
+.field input{background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--white);padding:12px 16px;border-radius:10px;font-family:var(--font);font-size:15px;outline:none;transition:border-color .2s;width:100%}
+.field input:focus{border-color:var(--teal);background:rgba(0,180,166,.05)}
+.field input::placeholder{color:var(--muted)}
+.submit-btn{width:100%;background:var(--teal);border:none;color:#fff;padding:14px;border-radius:10px;font-family:var(--font);font-size:16px;font-weight:600;cursor:pointer;transition:background .2s;margin-top:6px}
+.submit-btn:hover{background:var(--teal-lt)}
+.submit-btn:disabled{opacity:.5;cursor:not-allowed}
+.error-msg{background:rgba(224,82,82,.12);border:1px solid rgba(224,82,82,.3);color:#ff8888;padding:10px 14px;border-radius:8px;font-size:13px;text-align:center;display:none;margin-bottom:14px}
+.error-msg.show{display:block}
+.back-link{text-align:center;margin-top:20px}
+.back-link a{font-size:13px;color:var(--muted);text-decoration:none;transition:color .2s}
+.back-link a:hover{color:var(--teal)}
+.brand-footer{text-align:center;margin-top:24px;font-size:11px;color:rgba(255,255,255,.2);letter-spacing:1px;text-transform:uppercase}
+@keyframes popIn{from{opacity:0;transform:scale(.95) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="bg-glow"></div>
+<div class="login-card">
+  <div class="lock-icon">🔐</div>
+  <h1>Admin Login</h1>
+  <p class="sub">DHIS2 Bangladesh Learning Hub</p>
+  <div class="error-msg" id="err"></div>
+  <div class="field">
+    <label>Username</label>
+    <input type="text" id="username" placeholder="Enter username" autocomplete="username">
+  </div>
+  <div class="field">
+    <label>Password</label>
+    <input type="password" id="password" placeholder="Enter password" autocomplete="current-password">
+  </div>
+  <button class="submit-btn" id="loginBtn" onclick="doLogin()">Sign In →</button>
+  <div class="back-link"><a href="/">← Back to Learning Hub</a></div>
+  <div class="brand-footer">🇧🇩 UNFPA · MOHFW · DHIS2</div>
+</div>
+<script>
+document.getElementById('password').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+document.getElementById('username').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('password').focus()});
+
+async function doLogin(){
+  const btn=document.getElementById('loginBtn');
+  const err=document.getElementById('err');
+  const username=document.getElementById('username').value.trim();
+  const password=document.getElementById('password').value;
+
+  if(!username||!password){err.textContent='Please enter username and password.';err.classList.add('show');return}
+
+  btn.disabled=true; btn.textContent='Signing in…'; err.classList.remove('show');
+
+  try{
+    const res=await fetch('/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password})});
+    const data=await res.json();
+    if(data.success){window.location.href='/admin'}
+    else{err.textContent=data.error||'Login failed.';err.classList.add('show');btn.disabled=false;btn.textContent='Sign In →'}
+  }catch(e){err.textContent='Server error. Please try again.';err.classList.add('show');btn.disabled=false;btn.textContent='Sign In →'}
+}
+</script>
+</body>
+</html>
